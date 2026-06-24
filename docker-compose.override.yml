@@ -1,0 +1,28 @@
+# Adds a dedicated PostgreSQL container for weather data storage.
+# The Astro Runtime already manages its own metadata DB; this is a separate
+# service on a different port (5433) so they don't conflict.
+
+services:
+  weather_postgres:
+    image: postgres:16
+    container_name: weather_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${WEATHER_DB_USER:-weather_user}
+      POSTGRES_PASSWORD: ${WEATHER_DB_PASSWORD:-weather_pass}
+      POSTGRES_DB: ${WEATHER_DB_NAME:-weather_db}
+    ports:
+      - "${WEATHER_DB_PORT:-5433}:5432"
+    volumes:
+      - weather_postgres_data:/var/lib/postgresql/data
+      # Auto-run schema migration on first start
+      - ./include/sql/create_tables.sql:/docker-entrypoint-initdb.d/01_create_tables.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${WEATHER_DB_USER:-weather_user} -d ${WEATHER_DB_NAME:-weather_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  weather_postgres_data:
+    driver: local

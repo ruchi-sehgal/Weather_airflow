@@ -1,0 +1,25 @@
+# airflow_settings.yaml
+# Loaded automatically by `astro dev start` to pre-populate connections and
+# variables in the local Airflow environment.
+# ─────────────────────────────────────────────────────────────────────────────
+
+airflow:
+  connections:
+    # Connection used by the DAG (postgres_conn_id = "weather_postgres")
+    - conn_id: weather_postgres
+      conn_type: postgres
+      conn_host: host.docker.internal    # reaches the Mac host from inside any container
+      conn_schema: weather_db
+      conn_login: weather_user
+      conn_password: weather_pass
+      conn_port: 5433                    # mapped host port of weather_postgres
+      conn_extra: ""
+
+  variables:
+    # Default coordinates used when the DAG is triggered without explicit params.
+    # Change these to your preferred location.
+    - variable_name: default_latitude
+      variable_value: "51.5074"          # London, UK
+
+    - variable_name: default_longitude
+      variable_value: "-0.1278"          # London, UK
